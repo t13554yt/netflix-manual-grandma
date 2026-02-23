@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netflixの見かた</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      background: #f0f0f0;
+    }
+
+    /* A4ページ */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10mm auto;
+      background: white;
+      padding: 14mm 16mm;
+      page-break-after: always;
+      position: relative;
+    }
+
+    /* 表紙 */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 297mm;
+      background: #1a1a2e;
+      color: white;
+      text-align: center;
+      padding: 20mm;
+    }
+
+    .cover .netflix-logo {
+      font-size: 72pt;
+      font-weight: 900;
+      color: #E50914;
+      letter-spacing: -2px;
+      margin-bottom: 10mm;
+    }
+
+    .cover .cover-title {
+      font-size: 32pt;
+      font-weight: bold;
+      color: white;
+      margin-bottom: 6mm;
+      line-height: 1.4;
+    }
+
+    .cover .cover-sub {
+      font-size: 18pt;
+      color: #aaa;
+      margin-top: 8mm;
+    }
+
+    .cover .cover-img {
+      width: 160mm;
+      border-radius: 8px;
+      margin: 10mm 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    /* セクションヘッダー */
+    .section-header {
+      background: #E50914;
+      color: white;
+      font-size: 22pt;
+      font-weight: bold;
+      padding: 5mm 8mm;
+      border-radius: 6px;
+      margin-bottom: 8mm;
+      text-align: center;
+    }
+
+    .section-header.blue {
+      background: #1565C0;
+    }
+
+    /* ステップ */
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 5mm;
+      margin-bottom: 6mm;
+      padding: 5mm 6mm;
+      background: #fafafa;
+      border-left: 6px solid #E50914;
+      border-radius: 4px;
+    }
+
+    .step.blue-border {
+      border-left-color: #1565C0;
+    }
+
+    .step-num {
+      background: #E50914;
+      color: white;
+      font-size: 20pt;
+      font-weight: bold;
+      width: 14mm;
+      height: 14mm;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num.blue {
+      background: #1565C0;
+    }
+
+    .step-text {
+      font-size: 18pt;
+      line-height: 1.5;
+      color: #222;
+      padding-top: 2mm;
+    }
+
+    .step-text strong {
+      color: #E50914;
+      font-size: 20pt;
+    }
+
+    .step-text strong.blue {
+      color: #1565C0;
+    }
+
+    /* 画像ブロック */
+    .img-block {
+      text-align: center;
+      margin: 5mm 0;
+    }
+
+    .img-block img {
+      max-width: 100%;
+      max-height: 80mm;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      object-fit: contain;
+    }
+
+    .img-block.half img {
+      max-height: 55mm;
+    }
+
+    .img-caption {
+      font-size: 12pt;
+      color: #666;
+      margin-top: 2mm;
+    }
+
+    /* 2カラムレイアウト */
+    .two-col {
+      display: flex;
+      gap: 6mm;
+      align-items: flex-start;
+    }
+
+    .two-col .col-steps {
+      flex: 1.2;
+    }
+
+    .two-col .col-img {
+      flex: 0.8;
+      text-align: center;
+    }
+
+    .two-col .col-img img {
+      width: 100%;
+      max-height: 100mm;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    /* 注意書き */
+    .note {
+      background: #FFF9C4;
+      border: 2px solid #F9A825;
+      border-radius: 6px;
+      padding: 4mm 6mm;
+      font-size: 15pt;
+      color: #555;
+      margin-top: 5mm;
+    }
+
+    /* 操作説明ボックス（方向キーなど） */
+    .operation-box {
+      background: #E8F5E9;
+      border: 2px solid #43A047;
+      border-radius: 6px;
+      padding: 4mm 6mm;
+      font-size: 15pt;
+      color: #2E7D32;
+      margin: 4mm 0;
+      line-height: 1.7;
+    }
+
+    .operation-box .arrow {
+      font-size: 20pt;
+      font-weight: bold;
+    }
+
+    /* パスコード強調 */
+    .passcode {
+      display: inline-block;
+      background: #1a1a2e;
+      color: #fff;
+      font-size: 28pt;
+      font-weight: bold;
+      letter-spacing: 8px;
+      padding: 3mm 8mm;
+      border-radius: 8px;
+      margin: 2mm 0;
+    }
+
+    /* ページ番号 */
+    .page-num {
+      position: absolute;
+      bottom: 8mm;
+      right: 12mm;
+      font-size: 11pt;
+      color: #aaa;
+    }
+
+    /* 印刷設定 */
+    @media print {
+      body {
+        background: white;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ページ1：表紙 -->
+  <div class="page cover">
+    <div class="netflix-logo">NETFLIX</div>
+    <div class="cover-title">テレビでNetflixを<br>見る方法</div>
+    <img class="cover-img" src="tv_netflix.jpeg" alt="NetflixをテレビでみているところのイメージPhoto">
+    <div class="cover-sub">分からないことがあればいつでも聞いてください</div>
+  </div>
+
+  <!-- ページ2：A テレビがつながっているとき（手順1〜4） -->
+  <div class="page">
+    <div class="section-header">【A】テレビがインターネットにつながっているとき</div>
+
+    <div class="two-col">
+      <div class="col-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">リモコンの <strong>「NETFLIX」</strong> ボタンを押します</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">テレビの画面が<strong>Netflixに切り替わります</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">画面の上にある<strong>虫眼鏡マーク（🔍）</strong>を探します</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-text">リモコンの<strong>上ボタン</strong>を押して虫眼鏡を選び、<strong>「決定」</strong>を押します</div>
+        </div>
+      </div>
+      <div class="col-img">
+        <img src="remote.jpeg" alt="リモコン">
+        <div class="img-caption">このリモコンを使います<br>方向キーで選択場所が変わります</div>
+      </div>
+    </div>
+
+    <div class="operation-box">
+      💡 <strong>方向キーの使い方：</strong><br>
+      <span class="arrow">▲▼◀▶</span> リモコンの方向キーを押すと、画面上の選択場所が動きます。<br>
+      選びたい場所に合わせてから <strong>「決定」</strong> を押してください。
+    </div>
+
+    <div class="note">
+      ▶ リモコン上部の赤い「NETFLIX」ボタンを押すだけでOKです
+    </div>
+    <div class="page-num">1 / 4</div>
+  </div>
+
+  <!-- ページ3：A テレビがつながっているとき（手順5〜7） -->
+  <div class="page">
+    <div class="section-header">【A】つづき：WBCを検索して見る</div>
+
+    <div class="img-block">
+      <img src="tv_search.jpeg" alt="検索画面">
+      <div class="img-caption">虫眼鏡で「決定」を押すと、この画面になります</div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-text">リモコンの<strong>下ボタン</strong>を押してキーボードを選択します</div>
+    </div>
+
+    <div class="operation-box">
+      💡 <strong>ABCキーボードへの切り替え方：</strong><br>
+      ① まず <span class="arrow">▼</span> 下ボタンを押してキーボードに移動する<br>
+      ② 次に <span class="arrow">▲</span> 上ボタンを1回押すと <strong>「abc123」</strong> が選べます<br>
+      ③ 「決定」を押してアルファベット入力に切り替えます
+    </div>
+
+    <div class="img-block half">
+      <img src="tv_keyboard_abc.jpeg" alt="abc入力画面">
+      <div class="img-caption">「abc123」を選ぶとアルファベットが入力できます</div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-text"><strong>「WBC」</strong> と入力したら、リモコンの<strong>右ボタン</strong>を押して見たい番組を選びます</div>
+    </div>
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-text">見たい番組を選んで<strong>「決定」</strong>を押すと、始まります</div>
+    </div>
+
+    <div class="page-num">2 / 4</div>
+  </div>
+
+  <!-- ページ4：B テレビがつながっていないとき（手順1〜4） -->
+  <div class="page">
+    <div class="section-header blue">【B】テレビがインターネットにつながっていないとき</div>
+    <div class="note" style="margin-bottom:6mm;">
+      ▶ まずスマートフォン（OPPO Reno7）でインターネットにつなげます
+    </div>
+
+    <div class="step blue-border">
+      <div class="step-num blue">1</div>
+      <div class="step-text">スマートフォンの電源ボタンを押して画面をつけます</div>
+    </div>
+
+    <div class="step blue-border">
+      <div class="step-num blue">2</div>
+      <div class="step-text">
+        パスコード入力画面で<br>
+        <span class="passcode">0053</span><br>
+        と入力してロックを解除します
+      </div>
+    </div>
+
+    <div class="step blue-border">
+      <div class="step-num blue">3</div>
+      <div class="step-text">画面を<strong class="blue">上から下にスワイプ</strong>します（指で上から下になぞる）</div>
+    </div>
+
+    <div class="step blue-border">
+      <div class="step-num blue">4</div>
+      <div class="step-text">コントロールセンターが出てきたら、<strong class="blue">もう一度上から下にスワイプ</strong>します</div>
+    </div>
+
+    <div class="operation-box">
+      💡 <strong>2段階スワイプのポイント：</strong><br>
+      1回目のスワイプ → 通知などが表示される画面が出ます<br>
+      2回目のスワイプ → 「パーソナルホットスポット」が見える画面になります
+    </div>
+
+    <div class="page-num">3 / 4</div>
+  </div>
+
+  <!-- ページ5：B つづき（手順5〜7） -->
+  <div class="page">
+    <div class="section-header blue">【B】つづき：ホットスポットをオンにする</div>
+
+    <div class="img-block half">
+      <img src="phone_control_center.jpeg" alt="コントロールセンター（2回目スワイプ後）">
+      <div class="img-caption">2回スワイプするとこの画面になります。「パーソナルホットスポット」を探します</div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-steps">
+        <div class="step blue-border">
+          <div class="step-num blue">5</div>
+          <div class="step-text">「<strong class="blue">パーソナルホットスポット</strong>」ボタンを探して押します</div>
+        </div>
+        <div class="step blue-border">
+          <div class="step-num blue">6</div>
+          <div class="step-text">ボタンが<strong class="blue">緑色</strong>になればOKです！<br>スマートフォンがインターネットのアンテナになります</div>
+        </div>
+        <div class="step blue-border">
+          <div class="step-num blue">7</div>
+          <div class="step-text">あとは<strong class="blue">【A】の手順</strong>でNetflixを見てください</div>
+        </div>
+      </div>
+      <div class="col-img">
+        <img src="phone_hotspot_on.jpeg" alt="ホットスポットON">
+        <div class="img-caption">緑色になればOK！</div>
+      </div>
+    </div>
+
+    <div class="page-num">4 / 4</div>
+  </div>
+
+</body>
+</html>
